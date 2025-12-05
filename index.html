@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agentforce Specialist - Flashcards</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const topicColors = {
+      "AI Agents": { bg: "bg-blue-500", text: "text-blue-100", border: "border-blue-400" },
+      "Prompt Engineering": { bg: "bg-purple-500", text: "text-purple-100", border: "border-purple-400" },
+      "Data Cloud for Agentforce": { bg: "bg-green-500", text: "text-green-100", border: "border-green-400" },
+      "Deployment Lifecycle": { bg: "bg-orange-500", text: "text-orange-100", border: "border-orange-400" },
+      "Multi-Agent Interoperability": { bg: "bg-pink-500", text: "text-pink-100", border: "border-pink-400" }
+    };
+
+    const allQuestions = [
+      {
+        id: 1,
+        topic: "Prompt Engineering",
+        question: "Universal Containers has grounded a prompt template with a related list. During user acceptance testing (UAT), users are not getting the correct responses. What is causing this issue?",
+        options: [
+          { key: "A", text: "The related list is not on the parent object's page layout." },
+          { key: "B", text: "The related list prompt template option is not enabled." },
+          { key: "C", text: "The related list is Read Only." }
+        ],
+        correctAnswer: "A",
+        explanation: "For a prompt template to use related list data for grounding, the related list must be present on the parent object's page layout. Without this configuration, the grounding cannot access the related records, resulting in incorrect or incomplete responses."
+      },
+      {
+        id: 2,
+        topic: "AI Agents",
+        question: "Amid their busy schedules, sales reps at Universal Containers dedicate time to follow up with prospects and existing clients via email regarding renewals or new deals. They spend many hours throughout the week reviewing past communications and details about their customers before performing their outreach. Which standard Agent action helps sales reps draft personalized emails to prospects by generating text based on previous successful communications?",
+        options: [
+          { key: "A", text: "Agent Action: Draft of Revise Sales Email" },
+          { key: "B", text: "Agent Action: Summarize Record" },
+          { key: "C", text: "Agent Action: Find Similar Opportunities" }
+        ],
+        correctAnswer: "A",
+        explanation: "The 'Draft or Revise Sales Email' action is specifically designed to help sales reps create personalized emails by leveraging AI to generate content based on previous successful communications and customer context, saving time on manual review."
+      },
+      {
+        id: 3,
+        topic: "Prompt Engineering",
+        question: "Universal Containers has an active standard email prompt template that does not fully deliver on the business requirements. Which steps should an Agentforce Specialist take to use the content of the standard prompt email template in question and customize it to fully meet the business requirements?",
+        options: [
+          { key: "A", text: "Save as New Version and edit as needed." },
+          { key: "B", text: "Clone the existing template and modify as needed." },
+          { key: "C", text: "Save as New Template and edit as needed." }
+        ],
+        correctAnswer: "C",
+        explanation: "To customize a standard prompt template while preserving the original, you should use 'Save as New Template'. This creates a separate copy that can be modified independently without affecting the original standard template."
+      },
+      {
+        id: 4,
+        topic: "Prompt Engineering",
+        question: "Universal Containers (UC) recently rolled out Einstein Generative AI capabilities and has created a custom prompt to summarize case records. Users have reported that the case summaries generated are not returning the appropriate information. What is a possible explanation for the poor prompt performance?",
+        options: [
+          { key: "A", text: "The prompt template version is incompatible with the chosen LLM." },
+          { key: "B", text: "The Einstein Trust Layer is incorrectly configured." },
+          { key: "C", text: "The data being used for grounding is incorrect or incomplete." }
+        ],
+        correctAnswer: "C",
+        explanation: "When AI-generated summaries return inappropriate information, the most common cause is issues with the grounding data. If the data used to ground the prompt is incorrect, incomplete, or not properly mapped, the LLM cannot generate accurate responses."
+      },
+      {
+        id: 5,
+        topic: "Prompt Engineering",
+        question: "Universal Containers (UC) plans to implement prompt templates that utilize the standard foundation models. What should UC consider when building prompt templates in Prompt Builder?",
+        options: [
+          { key: "A", text: "Ask it to role-play as a character in the prompt template to provide more context to the LLM." },
+          { key: "B", text: "Include multiple-choice questions within the prompt to test the LLM's understanding of the context." },
+          { key: "C", text: "Train LLM with data using different writing styles including word choice, intensifiers, emojis, and punctuation." }
+        ],
+        correctAnswer: "A",
+        explanation: "Role-playing is a proven prompt engineering technique. By asking the LLM to assume a specific role (e.g., 'You are a helpful sales assistant'), you provide context that helps the model generate more appropriate and consistent responses."
+      },
+      {
+        id: 6,
+        topic: "AI Agents",
+        question: "Universal Containers implements Custom Agent Actions to enhance its customer service operations. The development team needs to understand the core components of a Custom Agent Action to ensure proper configuration and functionality. What should the development team review in the Custom Agent Action configuration to identify one of the core components of a Custom Agent Action?",
+        options: [
+          { key: "A", text: "Instructions" },
+          { key: "B", text: "Output Types" },
+          { key: "C", text: "Action Triggers" }
+        ],
+        correctAnswer: "A",
+        explanation: "Instructions are a core component of Custom Agent Actions. They tell the LLM when and how to use the action, defining the conditions under which the action should be invoked and what it should accomplish."
+      },
+      {
+        id: 7,
+        topic: "Deployment Lifecycle",
+        question: "What is true of Agentforce Testing Center?",
+        options: [
+          { key: "A", text: "Running tests risks modifying CRM data in a production environment." },
+          { key: "B", text: "Agentforce Testing Center can only be used in a production environment." },
+          { key: "C", text: "Running tests does not consume Einstein Requests." }
+        ],
+        correctAnswer: "A",
+        explanation: "When running tests in Agentforce Testing Center, there is a risk of modifying actual CRM data, especially in production environments. This is why careful consideration should be given when testing agents that have write capabilities."
+      },
+      {
+        id: 8,
+        topic: "Prompt Engineering",
+        question: "Universal Containers built a Field Generation prompt template that worked for many records, but users are reporting random failures with token limit errors. What is the cause of the random nature of this error?",
+        options: [
+          { key: "A", text: "The number of tokens that can be processed by the LLM varies with total user demand." },
+          { key: "B", text: "The number of tokens generated by the dynamic nature of the prompt template will vary by record." },
+          { key: "C", text: "The template type needs to be switched to Flex to accommodate the variable amount of tokens generated by the prompt grounding." }
+        ],
+        correctAnswer: "B",
+        explanation: "The random nature of token limit errors is caused by the dynamic content in prompt templates. Different records have different amounts of data (e.g., varying lengths of descriptions, different numbers of related records), causing the token count to vary per record."
+      },
+      {
+        id: 9,
+        topic: "Prompt Engineering",
+        question: "Universal Containers (UC) is creating a new custom prompt template to populate a field with generated output. UC enabled the Einstein Trust Layer to ensure AI Audit data is captured and monitored for adoption and possible enhancements. Which prompt template type should UC use and which consideration should UC review?",
+        options: [
+          { key: "A", text: "Flex, and that Dynamic Fields is enabled" },
+          { key: "B", text: "Field Generation, and that Dynamic Forms is enabled" },
+          { key: "C", text: "Field Generation, and that Dynamic Fields is enabled" }
+        ],
+        correctAnswer: "B",
+        explanation: "For populating a field with AI-generated content, use the Field Generation prompt template type. Dynamic Forms must be enabled for the object to allow the AI-generated content to be displayed and saved in the target field."
+      },
+      {
+        id: 10,
+        topic: "Data Cloud for Agentforce",
+        question: "Universal Containers (UC) wants to build an Agentforce Service Agent that provides the latest, active, and relevant policy and compliance information to customers. The agent must: Semantically search HR policies, compliance guidelines, and company procedures. Ensure responses are grounded on published Knowledge. Allow Knowledge updates to be reflected immediately without manual reconfiguration. What should UC do to ensure the agent retrieves the right information?",
+        options: [
+          { key: "A", text: "Manually add policy responses into the AI model to prevent hallucinations." },
+          { key: "B", text: "Set up an Agentforce Data Library to store and index policy documents for AI retrieval." },
+          { key: "C", text: "Enable the agent to search all internal records and past customer inquiries." }
+        ],
+        correctAnswer: "B",
+        explanation: "An Agentforce Data Library provides semantic search capabilities, automatic indexing, and immediate reflection of updates. It's the ideal solution for grounding AI responses with policy documents while ensuring information stays current."
+      },
+      {
+        id: 11,
+        topic: "Data Cloud for Agentforce",
+        question: "How does the AI retriever function within Data Cloud?",
+        options: [
+          { key: "A", text: "It performs contextual searches over an indexed repository to quickly fetch the most relevant documents, enabling grounding AI responses with trustworthy, verifiable information." },
+          { key: "B", text: "It automatically extracts and reformats raw data from diverse sources into standardized datasets for use in historical trend analysis and forecasting." },
+          { key: "C", text: "It monitors and aggregates data quality metrics across various data pipelines to ensure only high-integrity data is used for strategic decision-making." }
+        ],
+        correctAnswer: "A",
+        explanation: "The AI retriever in Data Cloud performs contextual (semantic) searches over indexed content. It uses vector similarity to find the most relevant documents, enabling RAG (Retrieval-Augmented Generation) to ground AI responses with accurate, verifiable information."
+      },
+      {
+        id: 12,
+        topic: "Deployment Lifecycle",
+        question: "Universal Containers' Agent Action includes several Apex classes for the new Agentforce Agent. What is an important consideration when deploying Apex that is invoked by an Agent Action?",
+        options: [
+          { key: "A", text: "The Apex classes may bypass the 75% code coverage requirement as long as they are only used by the agent." },
+          { key: "B", text: "Apex classes invoked by an Agent Action may be deployed with less than 75% test coverage as long as the agent is not activated in production." },
+          { key: "C", text: "The Apex classes must have at least 75% code coverage from unit tests, and all dependencies must be in the deployment package." }
+        ],
+        correctAnswer: "C",
+        explanation: "Standard Salesforce deployment rules apply to all Apex code, including code used by Agent Actions. The 75% code coverage requirement must be met, and all dependencies must be included in the deployment package."
+      },
+      {
+        id: 13,
+        topic: "Data Cloud for Agentforce",
+        question: "Universal Containers (UC) wants to implement an AI-powered customer service agent that can: Retrieve proprietary policy documents that are stored as PDFs. Ensure responses are grounded in approved company data, not generic LLM knowledge. What should UC do first?",
+        options: [
+          { key: "A", text: "Expand the AI agent's scope to search all Salesforce records." },
+          { key: "B", text: "Set up an Agentforce Data Library for AI retrieval of policy documents." },
+          { key: "C", text: "Add the files to the content, and then select the data library option." }
+        ],
+        correctAnswer: "B",
+        explanation: "The first step is to set up an Agentforce Data Library. This allows you to ingest PDF documents, index them for semantic search, and ensure the agent's responses are grounded in your approved company data rather than generic LLM knowledge."
+      },
+      {
+        id: 14,
+        topic: "AI Agents",
+        question: "An Agentforce Specialist is creating a custom action in Agentforce. Which option is available for the Agentforce Specialist to choose for the custom Agent action?",
+        options: [
+          { key: "A", text: "Flows" },
+          { key: "B", text: "Apex trigger" },
+          { key: "C", text: "SOQL" }
+        ],
+        correctAnswer: "A",
+        explanation: "Custom Agent Actions can be built using Flows (including Screen Flows and Autolaunched Flows) or Apex classes. Apex triggers and raw SOQL are not directly configurable as Agent Actions."
+      },
+      {
+        id: 15,
+        topic: "Prompt Engineering",
+        question: "Universal Containers (UC) wants to enable its sales team to use AI to suggest recommended products from its catalog. Which type of prompt template should UC use?",
+        options: [
+          { key: "A", text: "Flex prompt template" },
+          { key: "B", text: "Email generation prompt template" },
+          { key: "C", text: "Record summary prompt template" }
+        ],
+        correctAnswer: "A",
+        explanation: "A Flex prompt template is the most versatile option, allowing you to pull data from multiple objects (products, customer preferences, etc.) and create custom recommendation logic. It's ideal for complex use cases like product recommendations."
+      },
+      {
+        id: 16,
+        topic: "AI Agents",
+        question: "What is the role of the large language model (LLM) in understanding intent and executing an Agent Action?",
+        options: [
+          { key: "A", text: "Identify the best matching topic and actions and correct order of execution" },
+          { key: "B", text: "Determine a user's topic access and sort actions by priority to be executed" },
+          { key: "C", text: "Find similar requested topics and provide the actions that need to be executed" }
+        ],
+        correctAnswer: "A",
+        explanation: "The LLM's role in Agentforce is to understand user intent, identify the most appropriate topic and actions to address that intent, and determine the correct order in which those actions should be executed to fulfill the request."
+      },
+      {
+        id: 17,
+        topic: "Prompt Engineering",
+        question: "Universal Containers (UC) is experimenting with using public Generative AI models and is familiar with the language required to get the information it needs. However, it can be time consuming for both UC's sales and service reps to type in the prompt to get the information they need, and ensure prompt consistency. Which Salesforce feature should the company use to address these concerns?",
+        options: [
+          { key: "A", text: "Agent Builder and Action: Query Records" },
+          { key: "B", text: "Einstein Prompt Builder and Prompt Templates" },
+          { key: "C", text: "Einstein Recommendation Builder" }
+        ],
+        correctAnswer: "B",
+        explanation: "Einstein Prompt Builder and Prompt Templates solve the problem of consistency and efficiency. Templates can be created once and reused, ensuring all users get consistent results without having to manually craft prompts each time."
+      },
+      {
+        id: 18,
+        topic: "Data Cloud for Agentforce",
+        question: "Universal Containers (UC) has configured Agentforce Data Library using Knowledge articles. When testing in Agent Builder and the Experience Cloud site, the agent is not responding with grounded Knowledge article information. However, when tested in Prompt Builder, the response returns correctly. What should UC do to troubleshoot the issue?",
+        options: [
+          { key: "A", text: "Create a new permission set that assigns \"Manage Knowledge\" and assign it to the Agentforce Service Agent User." },
+          { key: "B", text: "Ensure the assigned User permission set includes access to the prompt template used to access the Knowledge articles." },
+          { key: "C", text: "Ensure the Data Cloud User permission set has been assigned to the Agentforce Service Agent User." }
+        ],
+        correctAnswer: "C",
+        explanation: "When the agent works in Prompt Builder but not in Agent Builder or Experience Cloud, it's typically a permissions issue. The Agentforce Service Agent User needs the Data Cloud User permission set to access the indexed Knowledge articles in the Data Library."
+      },
+      {
+        id: 19,
+        topic: "Multi-Agent Interoperability",
+        question: "Universal Containers would like to route SMS text messages to a service rep from an Agentforce Service Agent. Which Service Channel should the company use in the flow to ensure it's routed properly?",
+        options: [
+          { key: "A", text: "Live Agent" },
+          { key: "B", text: "Messaging" },
+          { key: "C", text: "Route Work Action" }
+        ],
+        correctAnswer: "B",
+        explanation: "SMS text messages are handled through the Messaging channel in Salesforce. This channel supports various messaging types including SMS, Facebook Messenger, WhatsApp, and other messaging platforms."
+      },
+      {
+        id: 20,
+        topic: "Deployment Lifecycle",
+        question: "Universal Containers (UC) wants to ensure the effectiveness, reliability, and trust of its agents prior to deploying them in production. UC would like to efficiently test a large and repeatable number of utterances. What should the Agentforce Specialist recommend?",
+        options: [
+          { key: "A", text: "Leverage the Agent Large Language Model (LLM) UI and test UC's agents with different utterances prior to activating the agent." },
+          { key: "B", text: "Create a CSV file with UC's test cases in Agentforce Testing Center using the testing template." },
+          { key: "C", text: "Deploy the agent in a Q/A sandbox environment and review the Utterance Analysis reports to review effectiveness." }
+        ],
+        correctAnswer: "B",
+        explanation: "Agentforce Testing Center allows bulk testing using CSV files with the testing template. This enables efficient, repeatable testing of many utterances at once, which is ideal for validating agent behavior before production deployment."
+      },
+      {
+        id: 21,
+        topic: "AI Agents",
+        question: "Universal Containers (UC) wants to enable its sales team to get insights into product and competitor names mentioned during calls. How should UC meet this requirement?",
+        options: [
+          { key: "A", text: "Enable Einstein Conversation Insights, enable sales recording, assign permission sets, and customize insights with up to 50 products." },
+          { key: "B", text: "Enable Einstein Conversation Insights, connect a recording provider, assign permission sets, and customize insights with up to 25 products." },
+          { key: "C", text: "Enable Einstein Conversation Insights, assign permission sets, define recording managers, and customize insights with up to 50 competitor names." }
+        ],
+        correctAnswer: "B",
+        explanation: "Einstein Conversation Insights requires connecting a recording provider (not just enabling sales recording), assigning appropriate permission sets, and allows customization with up to 25 products for tracking mentions during calls."
+      },
+      {
+        id: 22,
+        topic: "Data Cloud for Agentforce",
+        question: "What is a valid use case for Data Cloud retrievers?",
+        options: [
+          { key: "A", text: "Modifying and updating data within the source systems connected to Data Cloud" },
+          { key: "B", text: "Grounding data from external websites to augment a prompt with RAG" },
+          { key: "C", text: "Returning relevant data from the vector database to augment a prompt" }
+        ],
+        correctAnswer: "C",
+        explanation: "Data Cloud retrievers are designed to return relevant data from the vector database to augment prompts using RAG (Retrieval-Augmented Generation). They search indexed content and return the most relevant results to ground AI responses."
+      },
+      {
+        id: 23,
+        topic: "AI Agents",
+        question: "Universal Containers wants to reduce overall customer support handling time by minimizing the time spent typing routine answers for common questions in-chat, and reducing the post-chat analysis by suggesting values for case fields. Which combination of Agentforce for Service features enables this effort?",
+        options: [
+          { key: "A", text: "Einstein Reply Recommendations and Case Classification" },
+          { key: "B", text: "Einstein Reply Recommendations and Case Summaries" },
+          { key: "C", text: "Einstein Service Replies and Work Summaries" }
+        ],
+        correctAnswer: "A",
+        explanation: "Einstein Reply Recommendations helps with routine answers in chat, while Case Classification automatically suggests field values for cases. Together, they reduce both in-chat typing time and post-chat analysis time."
+      },
+      {
+        id: 24,
+        topic: "Data Cloud for Agentforce",
+        question: "In a Knowledge-based data library configuration, what is the primary difference between the identifying fields and the content fields?",
+        options: [
+          { key: "A", text: "Identifying fields highlight key terms for relevance scoring, while content fields store the full text of the article for retrieval." },
+          { key: "B", text: "Identifying fields categorize articles for indexing purposes, while content fields provide a brief summary for display." },
+          { key: "C", text: "Identifying fields help locate the correct Knowledge article, while content fields enrich AI responses with detailed information." }
+        ],
+        correctAnswer: "C",
+        explanation: "Identifying fields (like title, article number) help the retriever locate the correct Knowledge article. Content fields contain the detailed information that enriches AI responses with substantive, accurate answers."
+      },
+      {
+        id: 25,
+        topic: "Prompt Engineering",
+        question: "Universal Containers (UC) wants to make a sales proposal and directly use data from multiple unrelated objects (standard and custom) in a prompt template. How should UC accomplish this?",
+        options: [
+          { key: "A", text: "Create a prompt template-triggered flow to access the data from standard and custom objects." },
+          { key: "B", text: "Create a Flex template to add resources with standard and custom objects as inputs." },
+          { key: "C", text: "Create a prompt template passing in a special custom object that connects the records temporarily." }
+        ],
+        correctAnswer: "B",
+        explanation: "Flex templates allow you to add multiple resources as inputs, including data from unrelated standard and custom objects. This makes them ideal for scenarios where you need to combine data from various sources that aren't directly related."
+      },
+      {
+        id: 26,
+        topic: "Deployment Lifecycle",
+        question: "What should Universal Containers consider when deploying an Agentforce Service Agent with multiple topics and Agent Actions to production?",
+        options: [
+          { key: "A", text: "Deploy agent components without a test run in staging, relying on production data for reliable results. Sandbox configuration alone ensures seamless production deployment." },
+          { key: "B", text: "Ensure all dependencies are included, Apex classes meet 75% test coverage, and configuration settings are aligned with production. Plan for version management and post-deployment activation." },
+          { key: "C", text: "Deploy flows or Apex after agents, topics, and Agent Actions to avoid deployment failures and potential production agent issues requiring complete redeployment." }
+        ],
+        correctAnswer: "B",
+        explanation: "Proper deployment requires including all dependencies, meeting the 75% Apex test coverage requirement, aligning configuration settings with production, and planning for version management and post-deployment activation steps."
+      },
+      {
+        id: 27,
+        topic: "Prompt Engineering",
+        question: "Universal Containers plans to enhance its sales team's productivity using AI. Which specific requirement necessitates the use of Prompt Builder?",
+        options: [
+          { key: "A", text: "Creating an estimated Customer Lifetime Value (CLV) with historical purchase data" },
+          { key: "B", text: "Creating a draft newsletter for an upcoming tradeshow" },
+          { key: "C", text: "Predicting the likelihood of customers churning or discontinuing their relationship with the company" }
+        ],
+        correctAnswer: "B",
+        explanation: "Prompt Builder is designed for generative AI tasks like creating content (newsletters, emails, summaries). CLV estimation and churn prediction are predictive analytics tasks better suited for Einstein Prediction Builder or Model Builder."
+      },
+      {
+        id: 28,
+        topic: "AI Agents",
+        question: "How does an Agent respond when it can't understand the request or find any requested information?",
+        options: [
+          { key: "A", text: "With a preconfigured message, based on the action type" },
+          { key: "B", text: "With a generated error message" },
+          { key: "C", text: "With a general message asking the user to rephrase the request" }
+        ],
+        correctAnswer: "A",
+        explanation: "When an agent cannot understand a request or find information, it responds with a preconfigured fallback message. These messages are configured based on the action type and provide appropriate guidance to the user."
+      },
+      {
+        id: 29,
+        topic: "AI Agents",
+        question: "Universal Containers is using Agentforce for Sales to find similar opportunities to help close deals faster. The team wants to understand the criteria used by the Agent to match opportunities. What is one criterion that Agentforce for Sales uses to match similar opportunities?",
+        options: [
+          { key: "A", text: "Matched opportunities are limited to the same account." },
+          { key: "B", text: "Matched opportunities have a status of Closed Won from last 12 months." },
+          { key: "C", text: "Matched opportunities were created in the last 12 months." }
+        ],
+        correctAnswer: "B",
+        explanation: "When finding similar opportunities, Agentforce for Sales looks at Closed Won opportunities from the last 12 months. This ensures the matched opportunities represent successful deals that can provide relevant insights for closing current deals."
+      },
+      {
+        id: 30,
+        topic: "Prompt Engineering",
+        question: "The sales team at a hotel resort would like to generate a guest summary about the guests' interests and provide recommendations based on their activity preferences captured in each guest profile. They want the summary to be available only on the contact record page. Which AI capability should the team use?",
+        options: [
+          { key: "A", text: "Agent Builder" },
+          { key: "B", text: "Model Builder" },
+          { key: "C", text: "Prompt Builder" }
+        ],
+        correctAnswer: "C",
+        explanation: "Prompt Builder is ideal for creating record-specific summaries that appear on record pages. You can create a Record Summary or Field Generation template that generates personalized guest summaries based on the contact's activity preferences."
+      },
+      {
+        id: 31,
+        topic: "Data Cloud for Agentforce",
+        question: "What is automatically created when a custom search index is created in Data Cloud?",
+        options: [
+          { key: "A", text: "A dynamic retriever to allow runtime selection of retriever parameters without manual configuration" },
+          { key: "B", text: "A retriever that shares the name of the custom search index" },
+          { key: "C", text: "A predefined Apex retriever class that can be edited by a developer to meet specific needs" }
+        ],
+        correctAnswer: "B",
+        explanation: "When you create a custom search index in Data Cloud, a retriever with the same name is automatically created. This retriever is linked to the search index and can be used immediately to query the indexed content."
+      },
+      {
+        id: 32,
+        topic: "AI Agents",
+        question: "Universal Containers (UC) wants to leverage Generative Al Salesforce functionality to reduce Service Agent handling time by providing recommended replies based on the existing Knowledge articles. On which AI capability should UC train the service agents?",
+        options: [
+          { key: "A", text: "Knowledge Replies" },
+          { key: "B", text: "Case Replies" },
+          { key: "C", text: "Service Replies" }
+        ],
+        correctAnswer: "C",
+        explanation: "Einstein Service Replies uses generative AI to create recommended replies grounded in Knowledge articles. This feature helps service agents respond faster with accurate, Knowledge-based answers."
+      },
+      {
+        id: 33,
+        topic: "AI Agents",
+        question: "What is the importance of Action Instructions when creating a custom Agent action?",
+        options: [
+          { key: "A", text: "Action Instructions tell the user how to call this action in a conversation." },
+          { key: "B", text: "Action Instructions define the expected user experience of an action." },
+          { key: "C", text: "Action Instructions tell the large language model (LLM) which action to use." }
+        ],
+        correctAnswer: "C",
+        explanation: "Action Instructions are critical because they tell the LLM when and how to use a specific action. The LLM reads these instructions to understand which action matches the user's intent and should be executed."
+      },
+      {
+        id: 34,
+        topic: "Data Cloud for Agentforce",
+        question: "Which scenario best demonstrates when an Agentforce Data Library is most useful for improving an AI agent's response accuracy?",
+        options: [
+          { key: "A", text: "When the AI agent needs to combine data from disparate sources based on mutually common data, such as Customer Id and Product Id for grounding." },
+          { key: "B", text: "When data is being retrieved from Snowflake using zero-copy for vectorization and retrieval." },
+          { key: "C", text: "When the AI agent must provide answers based on a curated set of policy documents that are stored, regularly updated, and indexed in the data library." }
+        ],
+        correctAnswer: "C",
+        explanation: "Data Libraries excel when you need to ground AI responses in a curated set of documents (like policies) that are regularly updated. The library indexes the content and ensures the agent always has access to current, accurate information."
+      },
+      {
+        id: 35,
+        topic: "Data Cloud for Agentforce",
+        question: "For an Agentforce Data Library that contains uploaded files, what occurs once it is created and configured?",
+        options: [
+          { key: "A", text: "Indexes the uploaded files in Salesforce File Storage" },
+          { key: "B", text: "Indexes the uploaded files in a location specified by the user" },
+          { key: "C", text: "Indexes the uploaded files into Data Cloud" }
+        ],
+        correctAnswer: "C",
+        explanation: "When you create and configure an Agentforce Data Library with uploaded files, those files are indexed into Data Cloud. This creates a vector database that enables semantic search and retrieval for grounding AI responses."
+      },
+      {
+        id: 36,
+        topic: "AI Agents",
+        question: "Universal Containers has implemented an agent that answers questions based on Knowledge articles. Which topic and Agent Action will be shown in the Agent Builder?",
+        options: [
+          { key: "A", text: "General CRM topic and Answers Questions with LLM Action" },
+          { key: "B", text: "General FAQ topic and Answers Questions with Knowledge Action" },
+          { key: "C", text: "General Q&A topic and Knowledge Article Answers action" }
+        ],
+        correctAnswer: "B",
+        explanation: "When configuring an agent to answer questions using Knowledge articles, the standard configuration shows the 'General FAQ' topic paired with the 'Answers Questions with Knowledge' action in Agent Builder."
+      },
+      {
+        id: 37,
+        topic: "Deployment Lifecycle",
+        question: "A data scientist needs to view and manage models in Einstein Studio. The data scientist also needs to create prompt templates in Prompt Builder. Which permission sets should an Agentforce Specialist assign to the data scientist?",
+        options: [
+          { key: "A", text: "Prompt Template Manager and Prompt Template User" },
+          { key: "B", text: "Data Cloud Admin and Prompt Template Manager" },
+          { key: "C", text: "Prompt Template User and Data Cloud Admin" }
+        ],
+        correctAnswer: "B",
+        explanation: "Data Cloud Admin provides access to Einstein Studio for viewing and managing models. Prompt Template Manager allows creating and managing prompt templates in Prompt Builder. Together, these cover both requirements."
+      },
+      {
+        id: 38,
+        topic: "AI Agents",
+        question: "An Agentforce Specialist is tasked with analyzing Agent interactions looking into user inputs, requests, and queries to identify patterns and trends. What functionality allows the Agentforce Specialist to achieve this?",
+        options: [
+          { key: "A", text: "User utterances dashboard" },
+          { key: "B", text: "AI Audit and Feedback Data dashboard" },
+          { key: "C", text: "Agent Event Logs dashboard" }
+        ],
+        correctAnswer: "A",
+        explanation: "The User Utterances dashboard is specifically designed for analyzing user inputs, requests, and queries. It helps identify patterns and trends in how users interact with the agent, enabling optimization of the agent's responses."
+      },
+      {
+        id: 39,
+        topic: "AI Agents",
+        question: "A customer service representative is looking at a custom object that stores travel information. They recently received a weather alert and now need to cancel flights for the customers that are related with this itinerary. The representative needs to review the Knowledge articles about canceling and rebooking the customer flights. Which Agentforce capability helps the representative accomplish this?",
+        options: [
+          { key: "A", text: "Execute tasks based on available actions, answering questions using information from accessible Knowledge articles." },
+          { key: "B", text: "Invoke a flow which makes a call to external data to create a Knowledge article." },
+          { key: "C", text: "Generate a Knowledge article based off the prompts that the agent enters to create steps to cancel flights." }
+        ],
+        correctAnswer: "A",
+        explanation: "Agentforce can execute tasks (like retrieving cancellation procedures) and answer questions using accessible Knowledge articles. The agent uses the Knowledge base to provide accurate information about canceling and rebooking flights."
+      },
+      {
+        id: 40,
+        topic: "Data Cloud for Agentforce",
+        question: "Universal Containers (UC) uses a file upload-based data library and custom prompt to support AI-driven training content. However, users report that the AI frequently returns outdated documents. Which corrective action should UC implement to improve content relevancy?",
+        options: [
+          { key: "A", text: "Switch the data library source from file uploads to a Knowledge-based data library, because Salesforce Knowledge bases automatically manage document recency, ensuring current documents are returned." },
+          { key: "B", text: "Configure a custom retriever that includes a filter condition limiting retrieval to documents updated within a defined recent period, ensuring that only current content is used for AI responses." },
+          { key: "C", text: "Continue using the default retriever without filters, because periodic re-uploads will eventually phase out outdated documents without further configuration or the need for custom retrievers." }
+        ],
+        correctAnswer: "B",
+        explanation: "Creating a custom retriever with filter conditions (like filtering by update date) ensures only recent documents are retrieved. This directly addresses the outdated document problem without requiring a complete change in data source."
+      },
+      {
+        id: 41,
+        topic: "Prompt Engineering",
+        question: "What considerations should an Agentforce Specialist be aware of when using Record Snapshots grounding in a prompt template?",
+        options: [
+          { key: "A", text: "Empty data, such as fields without values or sections without limits, is filtered out." },
+          { key: "B", text: "Email addresses associated with the object are excluded." },
+          { key: "C", text: "Activities such as tasks and events are excluded." }
+        ],
+        correctAnswer: "C",
+        explanation: "Record Snapshots in prompt templates exclude activities (tasks and events) from the grounding data. This is an important consideration when designing prompts that might need activity history for context."
+      },
+      {
+        id: 42,
+        topic: "Prompt Engineering",
+        question: "An Agentforce Specialist needs to create a prompt template to fill a custom field named Latest Opportunities Summary on the Account object with information from the three most recently opened opportunities. How should the Agentforce Specialist gather the necessary data for the prompt template?",
+        options: [
+          { key: "A", text: "Select the Account Opportunity object as a resource when creating the prompt template." },
+          { key: "B", text: "Select the latest Opportunities related list as a merge field." },
+          { key: "C", text: "Create a flow to retrieve the opportunity information." }
+        ],
+        correctAnswer: "C",
+        explanation: "To get specifically the three most recently opened opportunities with custom sorting and limiting, you need to create a flow. This flow can query, sort, and limit the opportunities, then pass that data to the prompt template."
+      },
+      {
+        id: 43,
+        topic: "AI Agents",
+        question: "Universal Containers (UC) would like to implement Sales Development Representative (SDR) Agent. Which channel consideration should UC be aware of while implementing it?",
+        options: [
+          { key: "A", text: "SDR Agent must be deployed in Messaging channel." },
+          { key: "B", text: "SDR Agent must also be deployed in the company website." },
+          { key: "C", text: "SDR Agent only works in Email channel." }
+        ],
+        correctAnswer: "C",
+        explanation: "The Agentforce SDR (Sales Development Representative) Agent is designed specifically for email outreach. It only works through the Email channel, automating personalized email follow-ups with leads."
+      },
+      {
+        id: 44,
+        topic: "AI Agents",
+        question: "An Agentforce Specialist wants to troubleshoot their Agent's performance. Where should the Agentforce Specialist go to access all user interactions with the Agent, including Agent errors, incorrectly triggered actions, and incomplete plans?",
+        options: [
+          { key: "A", text: "Plan Canvas" },
+          { key: "B", text: "Event Logs" },
+          { key: "C", text: "Agent Settings" }
+        ],
+        correctAnswer: "B",
+        explanation: "Event Logs provide comprehensive information about agent interactions, including errors, incorrectly triggered actions, and incomplete plans. This is the primary troubleshooting resource for agent performance issues."
+      },
+      {
+        id: 45,
+        topic: "Deployment Lifecycle",
+        question: "Universal Containers needs its sales reps to be able to only execute prompt templates. What should the company use to achieve this requirement?",
+        options: [
+          { key: "A", text: "Prompt Template User permission set" },
+          { key: "B", text: "Prompt Template Manager permission set" },
+          { key: "C", text: "Prompt Execute Template permission set" }
+        ],
+        correctAnswer: "A",
+        explanation: "The Prompt Template User permission set provides execute-only access to prompt templates. This is appropriate for users who need to use templates but should not create or modify them."
+      },
+      {
+        id: 46,
+        topic: "Data Cloud for Agentforce",
+        question: "When creating a custom retriever in Einstein Studio, which step is considered essential?",
+        options: [
+          { key: "A", text: "Select the search index, specify the associated data model object (DMO) and data space, and optionally define filters to narrow search results." },
+          { key: "B", text: "Configure the search index, choose vector or hybrid search, choose the fields for filtering, the data space and model, then define the ranking method." },
+          { key: "C", text: "Define the output configuration by specifying the maximum number of results to return, and map the output fields that will ground the prompt." }
+        ],
+        correctAnswer: "A",
+        explanation: "The essential steps for creating a custom retriever are: selecting the search index, specifying the associated data model object (DMO) and data space, and optionally defining filters. These form the core configuration."
+      },
+      {
+        id: 47,
+        topic: "Multi-Agent Interoperability",
+        question: "Which element in the Omni-Channel flow should be used to connect the flow with the agent?",
+        options: [
+          { key: "A", text: "Decision" },
+          { key: "B", text: "Route Work Action" },
+          { key: "C", text: "Assignment" }
+        ],
+        correctAnswer: "B",
+        explanation: "The Route Work Action element in an Omni-Channel flow is used to route work items (including agent conversations) to the appropriate queue or agent. It connects the flow logic with the agent routing."
+      },
+      {
+        id: 48,
+        topic: "Deployment Lifecycle",
+        question: "Universal Containers recently launched a pilot program to integrate conversational AI into its CRM business operations with Agentforce Agents. How should the Agentforce Specialist monitor Agents' usability and the assignment of actions?",
+        options: [
+          { key: "A", text: "Run Agent Analytics." },
+          { key: "B", text: "Run a report on the Platform Debug Logs." },
+          { key: "C", text: "Query the Agent log data using the metadata API" }
+        ],
+        correctAnswer: "A",
+        explanation: "Agent Analytics provides dashboards and reports specifically designed to monitor agent usability, action assignments, and overall performance. It's the recommended tool for ongoing agent monitoring."
+      },
+      {
+        id: 49,
+        topic: "Prompt Engineering",
+        question: "Universal Containers (UC) tests out a new Einstein Generative AI feature for its sales team to create personalized and contextualized emails for its customers. Sometimes, users find that the draft email contains placeholders for attributes that could have been derived from the recipient's contact record. What is the most likely explanation for why the draft email shows these placeholders?",
+        options: [
+          { key: "A", text: "The user's locale language is not supported by Prompt Builder." },
+          { key: "B", text: "The user does not have permission to access the fields." },
+          { key: "C", text: "The user does not have Einstein Sales Emails permission assigned." }
+        ],
+        correctAnswer: "B",
+        explanation: "When placeholders appear instead of actual data, it's typically because the user running the prompt doesn't have field-level security access to those fields. The AI can't retrieve data the user isn't permitted to see."
+      },
+      {
+        id: 50,
+        topic: "Deployment Lifecycle",
+        question: "Universal Containers recently added a custom flow for processing returns and created a new Agent Action. Which action should the company take to ensure the Agentforce Service Agent can run this new flow as part of the new Agent Action?",
+        options: [
+          { key: "A", text: "Recreate the flow using the Agentforce Agent user." },
+          { key: "B", text: "Assign the Run Flows permission to the Agentforce Agent user." },
+          { key: "C", text: "Assign the Manage Users permission to the Agentforce Agent user." }
+        ],
+        correctAnswer: "B",
+        explanation: "For the Agentforce Service Agent to execute flows as part of Agent Actions, the Agent User must have the 'Run Flows' permission. This grants the necessary access to execute flow-based actions."
+      },
+      {
+        id: 51,
+        topic: "Prompt Engineering",
+        question: "Universal Containers wants to implement a solution in Salesforce with a custom UX that allows users to enter a sales order number. Subsequently, the system will invoke a custom prompt template to create and display a summary of the sales order header and sales order details. Which solution should an Agentforce Specialist implement to meet this requirement?",
+        options: [
+          { key: "A", text: "Create a template-triggered prompt flow and invoke the prompt template using the standard \"Prompt Template\" flow action." },
+          { key: "B", text: "Create an autolaunched flow and invoke the prompt template using the standard \"Prompt Template\" flow action." },
+          { key: "C", text: "Create a screen flow to collect sales order number and invoke the prompt template using the standard \"Prompt Template\" flow action." }
+        ],
+        correctAnswer: "C",
+        explanation: "A screen flow is needed because the requirement includes a custom UX for user input (entering the sales order number). Screen flows provide the interface for user interaction, then can invoke the prompt template to generate and display the summary."
+      },
+      {
+        id: 52,
+        topic: "AI Agents",
+        question: "Universal Containers (UC) currently tracks Leads with a custom object. UC is preparing to implement the Sales Development Representative (SDR) Agent. Which consideration should UC keep in mind?",
+        options: [
+          { key: "A", text: "Agentforce SDR only support custom objects associated with Accounts." },
+          { key: "B", text: "Agentforce SDR only works with the standard Lead object." },
+          { key: "C", text: "Agentforce SDR only works on Opportunities." }
+        ],
+        correctAnswer: "B",
+        explanation: "Agentforce SDR is designed to work specifically with the standard Lead object. If UC tracks leads in a custom object, they would need to migrate to the standard Lead object or find alternative solutions."
+      },
+      {
+        id: 53,
+        topic: "Prompt Engineering",
+        question: "Universal Containers wants to leverage the Record Snapshots grounding feature in a prompt template. What preparations are required?",
+        options: [
+          { key: "A", text: "Enable and configure dynamic form for the object" },
+          { key: "B", text: "Create a field set for all the fields to be grounded" },
+          { key: "C", text: "Configure page layout of the master record type" }
+        ],
+        correctAnswer: "B",
+        explanation: "To use Record Snapshots grounding, you must create a field set containing all the fields you want to include in the grounding data. The prompt template references this field set to know which fields to capture."
+      },
+      {
+        id: 54,
+        topic: "Data Cloud for Agentforce",
+        question: "Universal Containers (UC) implements a custom retriever to improve the accuracy of AI-generated responses. UC notices that the retriever is returning too many irrelevant results, making the responses less useful. What should UC do to ensure only relevant data is retrieved?",
+        options: [
+          { key: "A", text: "Increase the maximum number of results returned to capture a broader dataset." },
+          { key: "B", text: "Define filters to narrow the search results based on specific conditions." },
+          { key: "C", text: "Change the search index to a different data model object (DMO)." }
+        ],
+        correctAnswer: "B",
+        explanation: "Defining filters on the retriever narrows the search results based on specific conditions (like status, category, or date). This removes irrelevant results and improves the accuracy of AI responses."
+      },
+      {
+        id: 55,
+        topic: "Deployment Lifecycle",
+        question: "Universal Containers deploys a new Agentforce Service Agent into the company's website but is getting feedback that the Agentforce Service Agent is not providing answers to customer questions that are found in the company's Salesforce Knowledge articles. What is the likely issue?",
+        options: [
+          { key: "A", text: "The Agentforce Service Agent user is not assigned the correct Agent Type License." },
+          { key: "B", text: "The Agentforce Service Agent user needs to be created under the standard Agent Knowledge profile." },
+          { key: "C", text: "The Agentforce Service Agent user was not given the Allow View Knowledge permission set." }
+        ],
+        correctAnswer: "C",
+        explanation: "If the agent can't access Knowledge articles, the most likely cause is missing permissions. The Agentforce Service Agent user needs the 'Allow View Knowledge' permission set to read and use Knowledge articles."
+      },
+      {
+        id: 56,
+        topic: "Prompt Engineering",
+        question: "Universal Containers' service team wants to customize the standard case summary response from Agentforce. What should the Agentforce Specialist do to achieve this?",
+        options: [
+          { key: "A", text: "Summarize the Case with a standard Agent action." },
+          { key: "B", text: "Create a custom Record Summary prompt template for the Case object." },
+          { key: "C", text: "Customize the standard Record Summary template for the Case object." }
+        ],
+        correctAnswer: "B",
+        explanation: "To customize case summaries, create a custom Record Summary prompt template for the Case object. Standard templates cannot be directly modified, so you create a new custom template with your desired configuration."
+      },
+      {
+        id: 57,
+        topic: "Data Cloud for Agentforce",
+        question: "Universal Containers (UC) wants to limit an agent's access to Knowledge articles, while deploying Answer Questions with Knowledge action. How should UC achieve this?",
+        options: [
+          { key: "A", text: "Update the Data Library Retriever to filter on a custom field on the Knowledge article." },
+          { key: "B", text: "Assign Data Categories to Knowledge articles, and define Data Category filters in the Agentforce Data Library." },
+          { key: "C", text: "Define scope instructions to the agent specifying a list of allowed article titles or IDs." }
+        ],
+        correctAnswer: "B",
+        explanation: "Data Categories provide a structured way to organize and filter Knowledge articles. By assigning categories to articles and configuring Data Category filters in the Data Library, you can precisely control which articles the agent can access."
+      },
+      {
+        id: 58,
+        topic: "AI Agents",
+        question: "Universal Containers wants to utilize Agentforce for Sales to help sales reps reach their sales quotas by providing AI-generated plans containing guidance and steps for closing deals. Which feature meets this requirement?",
+        options: [
+          { key: "A", text: "Create Close Plan" },
+          { key: "B", text: "Find Similar Deals" },
+          { key: "C", text: "Create Account Plan" }
+        ],
+        correctAnswer: "A",
+        explanation: "The 'Create Close Plan' feature generates AI-powered plans with specific guidance and steps for closing deals. It's designed to help sales reps move opportunities toward closure with actionable recommendations."
+      },
+      {
+        id: 59,
+        topic: "Data Cloud for Agentforce",
+        question: "Universal Containers (UC) is rolling out an AI-powered support assistant to help customer service agents quickly retrieve relevant troubleshooting steps and policy guidelines. The assistant relies on a search index in Data Cloud that contains product manuals, policy documents, and past case resolutions. During testing, UC notices that agents are receiving too many irrelevant results from older product versions that no longer apply. How should UC address this issue?",
+        options: [
+          { key: "A", text: "Create a custom retriever in Einstein Studio, and apply filters for publication date and product line." },
+          { key: "B", text: "Use the default retriever, as it already searches the entire search index and provides broad coverage." },
+          { key: "C", text: "Modify the search index to only store documents from the last year and remove older records." }
+        ],
+        correctAnswer: "A",
+        explanation: "Creating a custom retriever with filters for publication date and product line ensures only relevant, current documents are returned. This is more flexible than modifying the search index, as you retain historical data while filtering results."
+      },
+      {
+        id: 60,
+        topic: "Prompt Engineering",
+        question: "When configuring a prompt template, an Agentforce Specialist previews the results of the prompt template they've written. They see two distinct text outputs: Resolution and Response. Which information does the Resolution text provide?",
+        options: [
+          { key: "A", text: "It shows the full text that is sent to the Trust Layer." },
+          { key: "B", text: "It shows which sensitive data is masked before it is sent to the LLM." },
+          { key: "C", text: "It shows the response from the LLM based on the sample record." }
+        ],
+        correctAnswer: "A",
+        explanation: "The Resolution text shows the fully resolved prompt—the complete text with all merge fields populated—that is sent to the Trust Layer (and subsequently to the LLM). This helps verify that the prompt is constructed correctly."
+      },
+      {
+        id: 61,
+        topic: "Prompt Engineering",
+        question: "Leadership needs to populate a dynamic form field with a summary or description created by a large language model (LLM) to facilitate more productive conversations with customers. Leadership also wants to keep a human in the loop to be considered in their AI strategy. Which prompt template type should the Agentforce Specialist recommend?",
+        options: [
+          { key: "A", text: "Record Summary" },
+          { key: "B", text: "Sales Email" },
+          { key: "C", text: "Field Generation" }
+        ],
+        correctAnswer: "C",
+        explanation: "Field Generation is ideal for this use case. It populates a field with AI-generated content, and because it's a field (not auto-sent), a human can review and edit before using it—keeping a human in the loop."
+      },
+      {
+        id: 62,
+        topic: "AI Agents",
+        question: "Based on the user utterance, 'Show me all the customers in New York', which standard Agent action will the planner service use?",
+        options: [
+          { key: "A", text: "Query Records" },
+          { key: "B", text: "Select Records" },
+          { key: "C", text: "Fetch Records" }
+        ],
+        correctAnswer: "A",
+        explanation: "The 'Query Records' action is used when users want to retrieve and display a list of records based on criteria. The utterance 'Show me all the customers in New York' clearly indicates a query/search request."
+      },
+      {
+        id: 63,
+        topic: "AI Agents",
+        question: "Which object stores the conversation transcript between the customer and the agent?",
+        options: [
+          { key: "A", text: "Messaging Session" },
+          { key: "B", text: "Messaging End User" },
+          { key: "C", text: "Case" }
+        ],
+        correctAnswer: "A",
+        explanation: "The Messaging Session object stores the conversation transcript between customers and agents. It contains all the messages exchanged during a messaging conversation, including metadata about the session."
+      },
+      {
+        id: 64,
+        topic: "Prompt Engineering",
+        question: "A Salesforce Administrator wants to generate personalized, targeted emails that incorporate customer interaction data. The admin wants to leverage large language models (LLMs) to write the emails, and wants to reuse templates for different products and customers. Which solution approach should the admin leverage?",
+        options: [
+          { key: "A", text: "Create a Sales Email prompt template type." },
+          { key: "B", text: "Create a Field Generation prompt template type." },
+          { key: "C", text: "Use Sales Email standard templates." }
+        ],
+        correctAnswer: "A",
+        explanation: "The Sales Email prompt template type is specifically designed for generating personalized emails using LLMs. It incorporates customer data for personalization and can be reused across different products and customers."
+      },
+      {
+        id: 65,
+        topic: "Data Cloud for Agentforce",
+        question: "In the context of retriever and search indexes, what best describes the data preparation process in Data Cloud?",
+        options: [
+          { key: "A", text: "Data preparation focuses on real-time data ingestion and dynamic indexing to generate dynamic grounding reference data without preprocessing steps." },
+          { key: "B", text: "Data preparation entails aggregating, normalizing, and encoding structured datasets to ensure compliance with data governance and security protocols." },
+          { key: "C", text: "Data preparation involves loading, chunking, vectorizing, and storing content in a search-optimized manner to support retrieval from the vector database." }
+        ],
+        correctAnswer: "C",
+        explanation: "For search indexes and retrievers, data preparation in Data Cloud involves loading content, chunking it into appropriate segments, vectorizing those chunks (converting to embeddings), and storing them in a vector database optimized for semantic search."
+      },
+      {
+        id: 66,
+        topic: "Prompt Engineering",
+        question: "Universal Containers (UC) has implemented Generative AI within Salesforce to enable summarization of a custom object called Guest. Users have reported mismatches in the generated information. In refining its prompt design strategy, which key practices should UC prioritize?",
+        options: [
+          { key: "A", text: "Create concise, clear, and consistent prompt templates with effective grounding, contextual role-playing, clear instructions, and iterative feedback." },
+          { key: "B", text: "Enable prompt test mode, allocate different prompt variations to a subset of users for evaluation, and standardize the most effective model based on performance feedback." },
+          { key: "C", text: "Submit a prompt review case to Salesforce and conduct thorough testing in the playground to refine outputs until they meet user expectations." }
+        ],
+        correctAnswer: "A",
+        explanation: "Best practices for prompt design include creating concise, clear, and consistent templates, using effective grounding data, applying contextual role-playing, providing clear instructions, and iterating based on feedback. These fundamentals address most quality issues."
+      },
+      {
+        id: 67,
+        topic: "AI Agents",
+        question: "What is the primary function of the reasoning engine in Agentforce?",
+        options: [
+          { key: "A", text: "Identifying agent topics and actions to respond to user utterances" },
+          { key: "B", text: "Offering real-time natural language response during conversations" },
+          { key: "C", text: "Generating record queries based on conversation history" }
+        ],
+        correctAnswer: "A",
+        explanation: "The reasoning engine (also called the planner) is responsible for understanding user intent and identifying which topics and actions should be used to respond. It orchestrates the agent's behavior based on user utterances."
+      },
+      {
+        id: 68,
+        topic: "Deployment Lifecycle",
+        question: "An Agentforce Specialist is setting up a new org and needs to ensure that users can create and execute prompt templates. The Agentforce Specialist is unsure which roles are necessary for these tasks. Which permission sets should the Agentforce Specialist assign to users who need to create and execute prompt templates?",
+        options: [
+          { key: "A", text: "Prompt Template Manager for creating templates and Prompt Template User for executing templates" },
+          { key: "B", text: "Data Cloud Admin for creating templates and Prompt Template User for executing templates" },
+          { key: "C", text: "Prompt Template Manager for creating templates and Data Cloud Admin for executing templates" }
+        ],
+        correctAnswer: "A",
+        explanation: "Prompt Template Manager permission set is for users who need to create and manage templates. Prompt Template User is for those who only need to execute templates. This follows the principle of least privilege."
+      },
+      {
+        id: 69,
+        topic: "AI Agents",
+        question: "An Agentforce Specialist is creating a custom action for Agentforce. Which setting should the Agentforce Specialist test and iterate on to ensure the action performs as expected?",
+        options: [
+          { key: "A", text: "Action Input" },
+          { key: "B", text: "Action Instructions" },
+          { key: "C", text: "Action Name" }
+        ],
+        correctAnswer: "B",
+        explanation: "Action Instructions are critical for action performance because they tell the LLM when to use the action and how to interpret user intent. Iterating on instructions helps ensure the action is triggered appropriately."
+      },
+      {
+        id: 70,
+        topic: "Prompt Engineering",
+        question: "Universal Containers plans to enhance the customer support team's productivity using AI. Which specific use case necessitates the use of Prompt Builder?",
+        options: [
+          { key: "A", text: "Creating a draft of a support bulletin post for new product patches" },
+          { key: "B", text: "Creating an AI-generated customer support agent performance score" },
+          { key: "C", text: "Estimating support ticket volume based on historical data and seasonal trends" }
+        ],
+        correctAnswer: "A",
+        explanation: "Prompt Builder is for generative AI content creation tasks. Creating a support bulletin is content generation. Performance scoring and ticket volume estimation are predictive/analytical tasks suited for other Einstein tools."
+      },
+      {
+        id: 71,
+        topic: "Data Cloud for Agentforce",
+        question: "Universal Containers wants its AI agent to answer customer questions with precise and up-to-date information. How does an Agentforce Data Library simplify and enable this?",
+        options: [
+          { key: "A", text: "It automates the ingestion, indexing of data, and creates a default retriever to be used in prompts and agents for grounding with relevant information." },
+          { key: "B", text: "It automates the ingestion and optical character recognition (OCR) processing of any PDF, and indexes them to enable regular SQL query retrieval to ground prompts and agents with relevant information." },
+          { key: "C", text: "It automates the ingestion, taxonomical classification and storage of knowledge in Data Cloud for precision keyword search retrieval to ground prompts and agents with relevant information." }
+        ],
+        correctAnswer: "A",
+        explanation: "Agentforce Data Library automates the ingestion and indexing of data and automatically creates a default retriever. This simplifies the process of grounding AI responses with relevant, up-to-date information from your data sources."
+      },
+      {
+        id: 72,
+        topic: "Prompt Engineering",
+        question: "What is the correct process to leverage Prompt Builder in a Salesforce org?",
+        options: [
+          { key: "A", text: "Select the appropriate prompt template type to use, develop the prompt within the prompt workspace, select resources to dynamically insert CRM-derived grounding data, pick the model to use, and test and validate the responses." },
+          { key: "B", text: "Select the appropriate prompt template type to use, select one of Salesforce's standard prompts, determine the object to associate the prompt, select a record to validate against, and associate the prompt to an action." },
+          { key: "C", text: "Enable the target object for generative prompting, develop the prompt within the prompt workspace, select records to fine-tune and ground the response, enable the Trust Layer, and associate the prompt to an action." }
+        ],
+        correctAnswer: "A",
+        explanation: "The correct process is: select the template type, develop the prompt in the workspace, add resources for grounding data, choose the model, and test/validate. This covers the complete workflow for creating effective prompt templates."
+      },
+      {
+        id: 73,
+        topic: "Data Cloud for Agentforce",
+        question: "How is Data Cloud leveraged by the Answer Questions with Knowledge action in Agentforce?",
+        options: [
+          { key: "A", text: "Data Cloud provides the real-time data streams that update the Knowledge articles." },
+          { key: "B", text: "Data Cloud stores and manages the indexed Knowledge articles." },
+          { key: "C", text: "Data Cloud is not required; the articles can be accessed directly from the CRM by the agent." }
+        ],
+        correctAnswer: "B",
+        explanation: "Data Cloud stores and manages the indexed Knowledge articles for the Answer Questions with Knowledge action. The articles are vectorized and stored in Data Cloud's vector database, enabling semantic search and retrieval."
+      },
+      {
+        id: 74,
+        topic: "AI Agents",
+        question: "Universal Containers (UC) wants to enable its sales reps to explore opportunities that are similar to previously won opportunities by entering the utterance, \"Show me other opportunities like this one.\" How should UC achieve this with Agents?",
+        options: [
+          { key: "A", text: "Use the standard Agent action." },
+          { key: "B", text: "Create a custom Agent action calling a flow." },
+          { key: "C", text: "Create a custom Agent action calling an Apex class." }
+        ],
+        correctAnswer: "A",
+        explanation: "Agentforce for Sales includes a standard action for finding similar opportunities. This out-of-the-box functionality matches the use case exactly, so no custom action is needed."
+      },
+      {
+        id: 75,
+        topic: "Data Cloud for Agentforce",
+        question: "Universal Containers (UC) users are complaining that agent answers are not satisfactory. The agent is using PDF files as a knowledge source. How should UC troubleshoot this issue?",
+        options: [
+          { key: "A", text: "Check that the agent has the PDF file field permission access for the data library." },
+          { key: "B", text: "Verify the retriever's filter criteria and data source connection." },
+          { key: "C", text: "Analyze the data mapping between source fields and Data Cloud object fields." }
+        ],
+        correctAnswer: "B",
+        explanation: "When PDF-based answers are unsatisfactory, the first troubleshooting step is to verify the retriever's configuration—check that filter criteria are correct and the data source connection is working properly."
+      },
+      {
+        id: 76,
+        topic: "Deployment Lifecycle",
+        question: "Universal Containers (UC) has a legacy system that needs to integrate with Salesforce. UC wishes to create a digest of account action plans using the generative API feature. Which API service should UC use to meet this requirement?",
+        options: [
+          { key: "A", text: "REST API" },
+          { key: "B", text: "SOAP API" },
+          { key: "C", text: "Metadata API" }
+        ],
+        correctAnswer: "A",
+        explanation: "The REST API is used for integrating with Salesforce's generative AI features from external systems. It provides endpoints for invoking prompt templates and other Einstein generative AI capabilities."
+      },
+      {
+        id: 77,
+        topic: "AI Agents",
+        question: "An Agentforce Specialist is tasked to optimize a business process flow by assigning actions to agents within the Salesforce Agentforce Platform. What is the correct method for the Agentforce Specialist to assign actions to an Agent?",
+        options: [
+          { key: "A", text: "Assign the action to a Topic first in Agent Builder." },
+          { key: "B", text: "Assign the action to a Topic first on the Agent Actions detail page." },
+          { key: "C", text: "Assign the action to a Topic first on Action Builder." }
+        ],
+        correctAnswer: "A",
+        explanation: "In Agent Builder, actions are assigned to Topics first. The Topic groups related actions together, and the agent uses Topics to organize and understand which actions are relevant for different types of user requests."
+      },
+      {
+        id: 78,
+        topic: "Prompt Engineering",
+        question: "Universal Containers is planning a marketing email about products that most closely match a customer's expressed interests. What should the company use to generate this email?",
+        options: [
+          { key: "A", text: "Standard email draft with Einstein and choose standard email template" },
+          { key: "B", text: "Standard email marketing template using Apex or flows for matching interest in products" },
+          { key: "C", text: "Custom sales email template which is grounded with interest and product information" }
+        ],
+        correctAnswer: "C",
+        explanation: "A custom sales email template grounded with customer interest and product information allows the AI to generate personalized marketing emails that match products to the customer's specific expressed interests."
+      },
+      {
+        id: 79,
+        topic: "AI Agents",
+        question: "Universal Containers wants to allow its service agents to query the current fulfillment status of an order with natural language. There is an existing autolaunched flow to query the information from Oracle ERP, which is the system of record for the order fulfillment process. How should an Agentforce Specialist apply the power of conversational AI to this use case?",
+        options: [
+          { key: "A", text: "Create a custom Agent action which calls a flow." },
+          { key: "B", text: "Create a Flex prompt template in Prompt Builder." },
+          { key: "C", text: "Configure the Integration Flow Standard Action in Agent Builder." }
+        ],
+        correctAnswer: "A",
+        explanation: "Since there's an existing autolaunched flow that queries Oracle ERP, the best approach is to create a custom Agent action that calls this flow. This leverages existing logic while enabling natural language interaction."
+      },
+      {
+        id: 80,
+        topic: "Prompt Engineering",
+        question: "An Agentforce Specialist is tasked with creating a prompt template for a sales team. The template needs to generate a summary of all related opportunities for a given Account. Which grounding technique should the Agentforce Specialist use to include data from the related list of opportunities in the prompt template?",
+        options: [
+          { key: "A", text: "Use the merge fields to reference a custom related list of opportunities." },
+          { key: "B", text: "Use formula fields to reference the Einstein related list of opportunities." },
+          { key: "C", text: "Use merge fields to reference the default related list of opportunities." }
+        ],
+        correctAnswer: "C",
+        explanation: "You can use merge fields to reference the default related list of opportunities on the Account object. This pulls the related opportunity data directly into the prompt template for grounding."
+      },
+      {
+        id: 81,
+        topic: "Deployment Lifecycle",
+        question: "An Agentforce Service Agent, who has been successfully assisting customers with service requests in Salesforce, is now unable to help customers with issues related to a new product replacement process. The company recently implemented a custom Product Replacement object in Salesforce to track and manage these replacements. Which Agentforce Agent User change must be implemented to address this issue?",
+        options: [
+          { key: "A", text: "The permission set group assigned to the Agent User needs to grant access to the Product Replacement flow" },
+          { key: "B", text: "The permission set assigned to the Agent User needs Read access to the custom Product Replacement object." },
+          { key: "C", text: "The profile assigned to the Agentforce Agent User needs AI training permission to the custom Product Replacement object." }
+        ],
+        correctAnswer: "B",
+        explanation: "When a new custom object is created, the Agent User needs Read access to that object to query and work with its records. This is done through the permission set assigned to the Agent User."
+      },
+      {
+        id: 82,
+        topic: "Prompt Engineering",
+        question: "Universal Containers (UC) wants to make a marketing newsletter and to directly use data from five unrelated objects (two standard and three custom) in a prompt template. How should UC accomplish this?",
+        options: [
+          { key: "A", text: "Create a flex template and use the five objects as inputs." },
+          { key: "B", text: "Create a prompt template passing in special custom object that connects the records temporarily." },
+          { key: "C", text: "Create a prompt template-triggered flow to access the data from five objects." }
+        ],
+        correctAnswer: "A",
+        explanation: "Flex templates are designed for scenarios where you need to combine data from multiple unrelated objects. You can add each object as a separate input resource, regardless of whether they're related to each other."
+      },
+      {
+        id: 83,
+        topic: "AI Agents",
+        question: "A sales manager needs to contact leads at scale with hyper-relevant solutions and customized communications in the most efficient manner possible. Which Salesforce solution best suits this need?",
+        options: [
+          { key: "A", text: "Einstein Sales Assistant" },
+          { key: "B", text: "Einstein Lead follow-up" },
+          { key: "C", text: "Prompt Builder" }
+        ],
+        correctAnswer: "B",
+        explanation: "Einstein Lead Follow-up is specifically designed for contacting leads at scale with personalized, relevant communications. It automates outreach while maintaining customization for each lead."
+      },
+      {
+        id: 84,
+        topic: "Data Cloud for Agentforce",
+        question: "After configuring and saving a Salesforce Agentforce Data Library (regardless of the data source), which components are automatically created and available in Data Cloud?",
+        options: [
+          { key: "A", text: "A data pipeline, an indexing engine, and a query processor" },
+          { key: "B", text: "A data stream, a search index, and a retriever" },
+          { key: "C", text: "A data connector, an analytics dashboard, and a workflow rule" }
+        ],
+        correctAnswer: "B",
+        explanation: "When you create and save an Agentforce Data Library, three components are automatically created in Data Cloud: a data stream (for ingestion), a search index (for vectorized storage), and a retriever (for querying)."
+      },
+      {
+        id: 85,
+        topic: "AI Agents",
+        question: "A sales manager is using Agent Assistant to streamline their daily tasks. They ask the agent to \"Show me a list of my open opportunities.\" How does the large language model (LLM) in Agentforce identify and execute the action to show the sales manager a list of open opportunities?",
+        options: [
+          { key: "A", text: "Using a dialog pattern, the LLM matches the user query to the available topic, action and steps then performs the steps for each action, such as retrieving a list of open opportunities." },
+          { key: "B", text: "The LLM uses a static set of rules to match the user's request with predefined topics and actions, bypassing the need for dynamic interpretation and planning." },
+          { key: "C", text: "The LLM interprets the user's request, generates a plan by identifying the appropriate topics and actions, and executes the actions to retrieve and display the open opportunities." }
+        ],
+        correctAnswer: "C",
+        explanation: "The LLM dynamically interprets the user's request, identifies relevant topics and actions, creates an execution plan, and then executes the actions. This is not a static rule-based system but an intelligent planning process."
+      },
+      {
+        id: 86,
+        topic: "AI Agents",
+        question: "A support team handles a high volume of chat interactions and needs a solution to provide quick, relevant responses to customer inquiries. Responses must be grounded in the organization's knowledge base to maintain consistency and accuracy. Which feature in Agentforce for Service should the support team use?",
+        options: [
+          { key: "A", text: "Einstein Reply Recommendations" },
+          { key: "B", text: "Einstein Service Replies" },
+          { key: "C", text: "Einstein Knowledge Recommendations" }
+        ],
+        correctAnswer: "B",
+        explanation: "Einstein Service Replies uses generative AI to create responses grounded in the organization's knowledge base. It generates contextual, accurate replies based on Knowledge articles, ensuring consistency."
+      },
+      {
+        id: 87,
+        topic: "Data Cloud for Agentforce",
+        question: "Universal Containers (UC) wants its AI agent to return responses quickly. UC needs to optimize the retriever's configuration to ensure minimal latency when grounding AI responses. Which configuration aspect should UC prioritize?",
+        options: [
+          { key: "A", text: "Configure the retriever to operate in dynamic mode so that it modifies the search index structure at runtime." },
+          { key: "B", text: "Ensure the retriever's filters are defined to limit the scope of each search efficiently." },
+          { key: "C", text: "Increase the recency bias setting for the retriever limiting scope to more recent data." }
+        ],
+        correctAnswer: "B",
+        explanation: "Well-defined filters limit the scope of each search, reducing the amount of data that needs to be scanned. This directly improves response latency by making searches more targeted and efficient."
+      },
+      {
+        id: 88,
+        topic: "Multi-Agent Interoperability",
+        question: "Universal Containers would like to route a service agent conversation to a human agent queue. Which tool connects the service agent to the human agent queue for escalation?",
+        options: [
+          { key: "A", text: "Outbound Omni-Channel Flow" },
+          { key: "B", text: "Screen Flow" },
+          { key: "C", text: "Prompt Flow" }
+        ],
+        correctAnswer: "A",
+        explanation: "Outbound Omni-Channel Flow is used to route work (including escalated conversations) to human agent queues. It integrates with Omni-Channel routing to ensure proper escalation handling."
+      },
+      {
+        id: 89,
+        topic: "Prompt Engineering",
+        question: "Universal Containers (UC) wants to use Flow to bring data from unified Data Cloud objects to prompt templates. Which type of flow should UC use?",
+        options: [
+          { key: "A", text: "Data Cloud-triggered flow" },
+          { key: "B", text: "Template-triggered prompt flow" },
+          { key: "C", text: "Unified-object linking flow" }
+        ],
+        correctAnswer: "B",
+        explanation: "Template-triggered prompt flows are designed to retrieve data (including from Data Cloud unified objects) and pass it to prompt templates. They bridge the gap between Data Cloud data and prompt template grounding."
+      },
+      {
+        id: 90,
+        topic: "AI Agents",
+        question: "When a customer chat is initiated, which functionality in Salesforce provides generative AI replies or draft emails based on recommended Knowledge articles?",
+        options: [
+          { key: "A", text: "Einstein Grounding" },
+          { key: "B", text: "Einstein Service Replies" },
+          { key: "C", text: "Einstein Reply Recommendations" }
+        ],
+        correctAnswer: "B",
+        explanation: "Einstein Service Replies provides generative AI-created replies and draft emails grounded in Knowledge articles. It uses the Knowledge base to generate contextually appropriate responses during customer chats."
+      },
+      {
+        id: 91,
+        topic: "Deployment Lifecycle",
+        question: "An Agentforce Agent has been developed with multiple topics and Agent Actions that use flows and Apex. Which options are available for deploying these to production?",
+        options: [
+          { key: "A", text: "Deploy flows, Apex, and all agent-related items using either change sets or the Salesforce CLI/Metadata API." },
+          { key: "B", text: "Use only change sets because the Salesforce CLI does not currently support the deployment of agent-related metadata." },
+          { key: "C", text: "Deploy the flows and Apex using normal deployment tools and manually create the agent-related items in production." }
+        ],
+        correctAnswer: "A",
+        explanation: "Both change sets and Salesforce CLI/Metadata API support deployment of agent-related metadata, including topics and actions. You can use either method to deploy the complete agent configuration."
+      },
+      {
+        id: 92,
+        topic: "Deployment Lifecycle",
+        question: "Universal Containers deployed the new Agentforce Sales Development Representative (SDR) into production, but sales reps are saying they can't find it. What is causing this issue?",
+        options: [
+          { key: "A", text: "Sales rep users profiles are missing the Allow SDR Agent permission." },
+          { key: "B", text: "Sales rep users do not have access to the SDR Agent object." },
+          { key: "C", text: "Sales rep users are missing the Use SDR Agent permission set." }
+        ],
+        correctAnswer: "C",
+        explanation: "Users need the 'Use SDR Agent' permission set to access the SDR Agent functionality. Without this permission set, the agent won't be visible or accessible to sales reps."
+      },
+      {
+        id: 93,
+        topic: "AI Agents",
+        question: "Universal Containers (UC) wants to enable its sales team with automatic post-call visibility into mention of competitors, products, and other custom phrases. Which feature should the company use to enable the sales team?",
+        options: [
+          { key: "A", text: "Call Explorer" },
+          { key: "B", text: "Call Summaries" },
+          { key: "C", text: "Call Insights" }
+        ],
+        correctAnswer: "C",
+        explanation: "Call Insights automatically analyzes calls and provides visibility into mentions of competitors, products, and custom phrases. It's specifically designed for post-call analysis and tracking key mentions."
+      },
+      {
+        id: 94,
+        topic: "Data Cloud for Agentforce",
+        question: "What is the main benefit of using a Knowledge article in an Agentforce Data Library?",
+        options: [
+          { key: "A", text: "The retriever for Knowledge articles has better accuracy and performance than the default retriever." },
+          { key: "B", text: "It provides a structured, searchable repository of approved documents so the agent can retrieve reliable information for each inquiry." },
+          { key: "C", text: "Only the retriever for Knowledge articles allows for agents to access Knowledge from both inside the platform and on a customer's website." }
+        ],
+        correctAnswer: "B",
+        explanation: "The main benefit of using Knowledge articles in a Data Library is having a structured, searchable repository of approved, curated documents. This ensures the agent retrieves reliable, accurate information for customer inquiries."
+      },
+      {
+        id: 95,
+        topic: "Data Cloud for Agentforce",
+        question: "Once a data source is chosen for an Agentforce Data Library, what is true about changing that data source later?",
+        options: [
+          { key: "A", text: "The data source cannot be changed after it is selected." },
+          { key: "B", text: "The data source can be changed through the Data Cloud settings." },
+          { key: "C", text: "The Data Retriever can be reconfigured to use a different data source." }
+        ],
+        correctAnswer: "A",
+        explanation: "Once a data source is selected for an Agentforce Data Library, it cannot be changed. If you need a different data source, you must create a new Data Library with the desired source."
+      },
+      {
+        id: 96,
+        topic: "Deployment Lifecycle",
+        question: "Universal Containers has seen a high adoption rate of a new feature that uses generative AI to populate a summary field of a custom object, Competitor Analysis. All sales users have the same profile but one user cannot see the generative AI- enabled field icon next to the summary field. What is the most likely cause of the issue?",
+        options: [
+          { key: "A", text: "The prompt template associated with summary field is not activated for that user." },
+          { key: "B", text: "The user does not have the Prompt Template User permission set assigned." },
+          { key: "C", text: "The user does not have the field Generative AI User permission set assigned." }
+        ],
+        correctAnswer: "B",
+        explanation: "To use generative AI features like AI-populated fields, users need the Prompt Template User permission set. Without it, the AI icon won't appear, even if other users with the same profile can see it."
+      },
+      {
+        id: 97,
+        topic: "Deployment Lifecycle",
+        question: "What is an Agentforce Specialist able to do when the 'Enrich event logs with conversation data' setting in the Agentforce configuration is enabled?",
+        options: [
+          { key: "A", text: "Generate details reports on all Agent conversations over any time period." },
+          { key: "B", text: "View the user click path that led to each Agent action." },
+          { key: "C", text: "View session data including user input and Agent responses for sessions over the past 7 days." }
+        ],
+        correctAnswer: "C",
+        explanation: "Enabling 'Enrich event logs with conversation data' allows viewing session data including user inputs and agent responses, but only for the past 7 days. This provides detailed conversation information for troubleshooting."
+      },
+      {
+        id: 98,
+        topic: "Data Cloud for Agentforce",
+        question: "Universal Containers (UC) configured a new PDF file ingestion in Data Cloud with all the required fields, and also created the mapping and the search index. UC is now setting up the retriever and notices a required field is missing. How should UC resolve this?",
+        options: [
+          { key: "A", text: "Update the search index to include the desired field." },
+          { key: "B", text: "Create a new custom Data Cloud object that includes the desired field." },
+          { key: "C", text: "Modify the retriever's configuration to include the desired field." }
+        ],
+        correctAnswer: "A",
+        explanation: "If a field is missing from the retriever, it's because the search index doesn't include that field. You need to update the search index to include the desired field, which then makes it available to the retriever."
+      },
+      {
+        id: 99,
+        topic: "Prompt Engineering",
+        question: "An administrator wants to check the response of the Flex prompt template they've built, but the preview button is greyed out. What is the reason for this?",
+        options: [
+          { key: "A", text: "The prompt has not been saved and activated." },
+          { key: "B", text: "A merge field has not been inserted in the prompt." },
+          { key: "C", text: "The records related to the prompt have not been selected." }
+        ],
+        correctAnswer: "C",
+        explanation: "The preview button is greyed out when records haven't been selected for the prompt resources. Flex templates require you to select specific records for each input resource before you can preview the results."
+      },
+      {
+        id: 100,
+        topic: "Prompt Engineering",
+        question: "An Agentforce Specialist at Universal Containers is trying to set up a new Field Generation prompt template. They take the following steps. 1. Create a new Field Generation prompt template. 2. Choose Case as the object type. 3. Select the custom field AI_Analysis_ _c as the target field. After creating the prompt template, the Agentforce Specialist saves, tests, and activates it. However, when they go to a case record, the AI Analysis field does not show the (Sparkle) icon on the Edit pencil. When the Agentforce Specialist was editing the field, it was behaving as a normal field. Which critical step did the Agentforce Specialist miss?",
+        options: [
+          { key: "A", text: "They forgot to reactivate the Lightning page layout for the Case object after activating their Field Generation prompt template." },
+          { key: "B", text: "They forgot to edit the Lightning page layout and associate the field to a prompt template." },
+          { key: "C", text: "They forgot that the Case object is not supported for field generation as Einstein Service Replies should be used instead." }
+        ],
+        correctAnswer: "B",
+        explanation: "After creating and activating a Field Generation prompt template, you must edit the Lightning page layout and explicitly associate the field with the prompt template. This connection enables the AI sparkle icon."
+      },
+      {
+        id: 101,
+        topic: "AI Agents",
+        question: "Universal Containers implements three custom actions to get three distinct types of sales summaries for its users. Users are complaining that they are not getting the right summary based on their utterances. What should the Agentforce Specialist investigate as the root cause?",
+        options: [
+          { key: "A", text: "Review the Action Instructions to ensure they are unique." },
+          { key: "B", text: "Ensure the input and output types are correctly chosen." },
+          { key: "C", text: "Review that the custom action is assigned to an Agent." }
+        ],
+        correctAnswer: "A",
+        explanation: "When users get the wrong action triggered, the most likely cause is overlapping or ambiguous Action Instructions. Review and ensure each action's instructions are unique and clearly differentiated."
+      },
+      {
+        id: 102,
+        topic: "AI Agents",
+        question: "Before activating a custom Agent action, an Agentforce Specialist would like to understand multiple real-world user utterances to ensure the action is being selected appropriately. Which tool should the Agentforce Specialist recommend?",
+        options: [
+          { key: "A", text: "Agentforce" },
+          { key: "B", text: "Model Playground" },
+          { key: "C", text: "Agent Builder" }
+        ],
+        correctAnswer: "C",
+        explanation: "Agent Builder includes testing capabilities that allow you to test multiple utterances and see which actions are selected. This helps validate that the action instructions are working correctly before activation."
+      },
+      {
+        id: 103,
+        topic: "Data Cloud for Agentforce",
+        question: "A Universal Containers administrator is setting up Einstein Data Libraries. After creating a new library, the administrator notices that only the file upload option is available; there is no option to configure the library using a Salesforce Knowledge base. What is the most likely cause of this issue?",
+        options: [
+          { key: "A", text: "The administrator is not using Lightning Experience, which is required to display all data source options, including the Knowledge base option, when configuring Einstein Data Libraries." },
+          { key: "B", text: "Salesforce Knowledge is not enabled in the organization; without Salesforce Knowledge enabled, the Knowledge-based data source option will not be available in Einstein Data Libraries" },
+          { key: "C", text: "The current Salesforce org lacks the necessary Einstein for Service permissions that support the Knowledge-based Data Library option, so only the file upload option is presented." }
+        ],
+        correctAnswer: "B",
+        explanation: "The Knowledge-based data source option only appears when Salesforce Knowledge is enabled in the org. If Knowledge isn't enabled, only the file upload option will be available for Data Library configuration."
+      }
+    ];
+
+    function AgentforceFlashcards() {
+      const [questions, setQuestions] = useState(allQuestions);
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [selectedAnswer, setSelectedAnswer] = useState(null);
+      const [showResult, setShowResult] = useState(false);
+      const [showExplanation, setShowExplanation] = useState(false);
+      const [score, setScore] = useState({ correct: 0, incorrect: 0 });
+      const [showStats, setShowStats] = useState(false);
+      const [answeredQuestions, setAnsweredQuestions] = useState(new Set());
+      const [questionResults, setQuestionResults] = useState({});
+      const [filterMode, setFilterMode] = useState('all');
+      const [searchTerm, setSearchTerm] = useState('');
+      const [topicFilter, setTopicFilter] = useState('all');
+
+      const currentQuestion = questions[currentIndex];
+      const topicStyle = topicColors[currentQuestion.topic] || { bg: "bg-gray-500", text: "text-gray-100" };
+
+      const filteredQuestions = questions.filter(q => {
+        const matchesSearch = q.question.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                              q.topic.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesTopic = topicFilter === 'all' || q.topic === topicFilter;
+        if (filterMode === 'unanswered') {
+          return matchesSearch && matchesTopic && !answeredQuestions.has(q.id);
+        }
+        if (filterMode === 'incorrect') {
+          return matchesSearch && matchesTopic && questionResults[q.id] === false;
+        }
+        return matchesSearch && matchesTopic;
+      });
+
+      const handleAnswerSelect = (key) => {
+        if (showResult) return;
+        setSelectedAnswer(key);
+      };
+
+      const checkAnswer = () => {
+        if (!selectedAnswer) return;
+        setShowResult(true);
+        setShowExplanation(false);
+        const isCorrect = selectedAnswer === currentQuestion.correctAnswer;
+        
+        if (!answeredQuestions.has(currentQuestion.id)) {
+          setAnsweredQuestions(prev => new Set([...prev, currentQuestion.id]));
+          if (isCorrect) {
+            setScore(prev => ({ ...prev, correct: prev.correct + 1 }));
+          } else {
+            setScore(prev => ({ ...prev, incorrect: prev.incorrect + 1 }));
+          }
+        }
+        
+        setQuestionResults(prev => ({ ...prev, [currentQuestion.id]: isCorrect }));
+      };
+
+      const nextQuestion = () => {
+        if (currentIndex < questions.length - 1) {
+          setCurrentIndex(currentIndex + 1);
+          setSelectedAnswer(null);
+          setShowResult(false);
+          setShowExplanation(false);
+        }
+      };
+
+      const prevQuestion = () => {
+        if (currentIndex > 0) {
+          setCurrentIndex(currentIndex - 1);
+          setSelectedAnswer(null);
+          setShowResult(false);
+          setShowExplanation(false);
+        }
+      };
+
+      const goToQuestion = (index) => {
+        setCurrentIndex(index);
+        setSelectedAnswer(null);
+        setShowResult(false);
+        setShowExplanation(false);
+        setShowStats(false);
+      };
+
+      const resetQuiz = () => {
+        setCurrentIndex(0);
+        setSelectedAnswer(null);
+        setShowResult(false);
+        setShowExplanation(false);
+        setScore({ correct: 0, incorrect: 0 });
+        setAnsweredQuestions(new Set());
+        setQuestionResults({});
+      };
+
+      const shuffleQuestions = () => {
+        const shuffled = [...questions].sort(() => Math.random() - 0.5);
+        setQuestions(shuffled);
+        setCurrentIndex(0);
+        setSelectedAnswer(null);
+        setShowResult(false);
+        setShowExplanation(false);
+      };
+
+      // Calculate topic statistics
+      const topicStats = {};
+      allQuestions.forEach(q => {
+        topicStats[q.topic] = (topicStats[q.topic] || 0) + 1;
+      });
+
+      const progress = ((currentIndex + 1) / questions.length) * 100;
+      const totalAnswered = answeredQuestions.size;
+      const successRate = totalAnswered > 0 ? Math.round((score.correct / totalAnswered) * 100) : 0;
+
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 p-4 md:p-6">
+          <div className="max-w-4xl mx-auto">
+            {/* Header */}
+            <div className="text-center mb-6">
+              <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
+                🎓 Agentforce Specialist
+              </h1>
+              <p className="text-blue-200">Salesforce Certification - {questions.length} Exam Questions</p>
+            </div>
+
+            {/* Score & Controls */}
+            <div className="flex flex-wrap justify-center gap-2 mb-4">
+              <div className="bg-green-500/20 backdrop-blur border border-green-500/30 rounded-lg px-4 py-2 text-green-300">
+                ✅ {score.correct}
+              </div>
+              <div className="bg-red-500/20 backdrop-blur border border-red-500/30 rounded-lg px-4 py-2 text-red-300">
+                ❌ {score.incorrect}
+              </div>
+              <div className="bg-blue-500/20 backdrop-blur border border-blue-500/30 rounded-lg px-4 py-2 text-blue-300">
+                📊 {successRate}%
+              </div>
+              <button
+                onClick={shuffleQuestions}
+                className="bg-purple-500/80 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition flex items-center gap-1"
+              >
+                🔀 Shuffle
+              </button>
+              <button
+                onClick={() => setShowStats(!showStats)}
+                className="bg-indigo-500/80 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg transition"
+              >
+                📋 Overview
+              </button>
+              <button
+                onClick={resetQuiz}
+                className="bg-gray-500/80 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition"
+              >
+                🔄 Reset
+              </button>
+            </div>
+
+            {/* Progress Bar */}
+            <div className="bg-white/10 rounded-full h-2 mb-4 overflow-hidden">
+              <div 
+                className="bg-gradient-to-r from-blue-400 to-cyan-400 h-full transition-all duration-300"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+            <div className="text-center text-blue-200 text-sm mb-4">
+              {totalAnswered} of {questions.length} answered
+            </div>
+
+            {/* Stats Panel */}
+            {showStats && (
+              <div className="bg-white/10 backdrop-blur rounded-xl p-4 mb-4 max-h-[32rem] overflow-y-auto">
+                {/* Topic Distribution */}
+                <div className="mb-4 p-3 bg-white/5 rounded-lg">
+                  <h3 className="text-white font-bold mb-2">Topic Distribution</h3>
+                  <div className="space-y-1 text-sm">
+                    {Object.entries(topicStats).map(([topic, count]) => {
+                      const percentage = Math.round((count / allQuestions.length) * 100);
+                      const style = topicColors[topic];
+                      return (
+                        <div key={topic} className="flex items-center gap-2">
+                          <span className={`${style.bg} px-2 py-0.5 rounded text-white text-xs`}>{count}</span>
+                          <span className="text-white/80">{topic}</span>
+                          <span className="text-white/60">({percentage}%)</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2 mb-4">
+                  <button
+                    onClick={() => setFilterMode('all')}
+                    className={`px-3 py-1 rounded-full text-sm ${filterMode === 'all' ? 'bg-blue-500 text-white' : 'bg-white/20 text-white'}`}
+                  >
+                    All ({questions.length})
+                  </button>
+                  <button
+                    onClick={() => setFilterMode('unanswered')}
+                    className={`px-3 py-1 rounded-full text-sm ${filterMode === 'unanswered' ? 'bg-yellow-500 text-white' : 'bg-white/20 text-white'}`}
+                  >
+                    Unanswered ({questions.length - answeredQuestions.size})
+                  </button>
+                  <button
+                    onClick={() => setFilterMode('incorrect')}
+                    className={`px-3 py-1 rounded-full text-sm ${filterMode === 'incorrect' ? 'bg-red-500 text-white' : 'bg-white/20 text-white'}`}
+                  >
+                    Incorrect ({Object.values(questionResults).filter(r => r === false).length})
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  placeholder="Search questions or topics..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg bg-white/20 text-white placeholder-white/50 mb-4"
+                />
+                {/* Topic Filter Buttons */}
+                <div className="flex flex-wrap gap-1 mb-3">
+                  <button
+                    onClick={() => setTopicFilter('all')}
+                    className={`px-2 py-1 rounded text-xs font-medium transition ${topicFilter === 'all' ? 'bg-white text-gray-800' : 'bg-white/20 text-white hover:bg-white/30'}`}
+                  >
+                    All Topics
+                  </button>
+                  {Object.keys(topicColors).map(topic => {
+                    const style = topicColors[topic];
+                    const count = allQuestions.filter(q => q.topic === topic).length;
+                    return (
+                      <button
+                        key={topic}
+                        onClick={() => setTopicFilter(topic)}
+                        className={`px-2 py-1 rounded text-xs font-medium transition ${topicFilter === topic ? style.bg + ' text-white ring-2 ring-white' : 'bg-white/20 text-white hover:bg-white/30'}`}
+                      >
+                        {topic.split(' ').map(w => w[0]).join('')} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-10 gap-1">
+                  {filteredQuestions.map((q) => {
+                    const originalIdx = questions.findIndex(oq => oq.id === q.id);
+                    const result = questionResults[q.id];
+                    const style = topicColors[q.topic] || { bg: "bg-gray-500" };
+                    
+                    // Status indicator
+                    let statusIndicator = '';
+                    let statusRing = '';
+                    if (result === true) {
+                      statusIndicator = '✓';
+                      statusRing = 'ring-2 ring-green-400';
+                    } else if (result === false) {
+                      statusIndicator = '✗';
+                      statusRing = 'ring-2 ring-red-400';
+                    }
+                    
+                    return (
+                      <button
+                        key={q.id}
+                        onClick={() => goToQuestion(originalIdx)}
+                        className={`w-8 h-8 rounded text-xs font-medium text-white ${style.bg} hover:opacity-80 transition ${statusRing} ${originalIdx === currentIndex ? 'ring-2 ring-yellow-400' : ''}`}
+                        title={`#${q.id}: ${q.topic}`}
+                      >
+                        {statusIndicator || q.id}
+                      </button>
+                    );
+                  })}
+                </div>
+                
+                {/* Legend */}
+                <div className="mt-3 pt-3 border-t border-white/20 text-xs text-white/60">
+                  <span className="mr-3">✓ = Correct</span>
+                  <span className="mr-3">✗ = Incorrect</span>
+                  <span>Number = Unanswered</span>
+                </div>
+              </div>
+            )}
+
+            {/* Question Card */}
+            <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
+              {/* Topic Header */}
+              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-white/80 text-sm font-medium">
+                    Question {currentIndex + 1} of {questions.length}
+                  </span>
+                  <span className="bg-white/20 text-white px-3 py-1 rounded-full text-sm">
+                    #{currentQuestion.id}
+                  </span>
+                </div>
+                {/* Topic Badge */}
+                <div className={`inline-block ${topicStyle.bg} px-3 py-1 rounded-full text-sm font-medium ${topicStyle.text}`}>
+                  {currentQuestion.topic}
+                </div>
+              </div>
+
+              {/* Question */}
+              <div className="p-6">
+                <h2 className="text-lg md:text-xl text-gray-800 font-medium mb-6 leading-relaxed">
+                  {currentQuestion.question}
+                </h2>
+
+                {/* Options */}
+                <div className="space-y-3">
+                  {currentQuestion.options.map((option) => {
+                    let optionClass = "border-2 border-gray-200 hover:border-blue-400 hover:bg-blue-50";
+                    
+                    if (showResult) {
+                      if (option.key === currentQuestion.correctAnswer) {
+                        optionClass = "border-2 border-green-500 bg-green-50";
+                      } else if (option.key === selectedAnswer) {
+                        optionClass = "border-2 border-red-500 bg-red-50";
+                      }
+                    } else if (selectedAnswer === option.key) {
+                      optionClass = "border-2 border-blue-500 bg-blue-50";
+                    }
+
+                    return (
+                      <button
+                        key={option.key}
+                        onClick={() => handleAnswerSelect(option.key)}
+                        className={`w-full text-left p-4 rounded-xl transition-all ${optionClass}`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
+                            showResult && option.key === currentQuestion.correctAnswer
+                              ? 'bg-green-500 text-white'
+                              : showResult && option.key === selectedAnswer
+                              ? 'bg-red-500 text-white'
+                              : selectedAnswer === option.key
+                              ? 'bg-blue-500 text-white'
+                              : 'bg-gray-200 text-gray-600'
+                          }`}>
+                            {option.key}
+                          </span>
+                          <span className="text-gray-700 pt-0.5 text-sm md:text-base">{option.text}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Result Message */}
+                {showResult && (
+                  <div className={`mt-6 p-4 rounded-xl ${
+                    selectedAnswer === currentQuestion.correctAnswer
+                      ? 'bg-green-100 border border-green-300'
+                      : 'bg-red-100 border border-red-300'
+                  }`}>
+                    <p className={`font-bold ${
+                      selectedAnswer === currentQuestion.correctAnswer ? 'text-green-700' : 'text-red-700'
+                    }`}>
+                      {selectedAnswer === currentQuestion.correctAnswer 
+                        ? '🎉 Correct!' 
+                        : `❌ Incorrect! Correct answer: ${currentQuestion.correctAnswer}`
+                      }
+                    </p>
+                  </div>
+                )}
+
+                {/* Action Buttons */}
+                <div className="flex justify-between items-center mt-6 pt-6 border-t border-gray-100">
+                  <button
+                    onClick={prevQuestion}
+                    disabled={currentIndex === 0}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition font-medium"
+                  >
+                    ← Back
+                  </button>
+
+                  <button
+                    onClick={() => setShowExplanation(!showExplanation)}
+                    disabled={!showResult}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed transition"
+                  >
+                    💡 Explanation
+                  </button>
+
+                  {!showResult ? (
+                    <button
+                      onClick={checkAnswer}
+                      disabled={!selectedAnswer}
+                      className="px-6 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-medium hover:from-blue-600 hover:to-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    >
+                      Check
+                    </button>
+                  ) : (
+                    <button
+                      onClick={nextQuestion}
+                      disabled={currentIndex === questions.length - 1}
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-medium hover:from-blue-600 hover:to-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    >
+                      Next →
+                    </button>
+                  )}
+                </div>
+
+                {/* Explanation Popup */}
+                {showExplanation && showResult && (
+                  <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                    <div className="flex items-start gap-3">
+                      <span className="text-2xl">💡</span>
+                      <div>
+                        <h4 className="font-bold text-amber-800 mb-2">Explanation</h4>
+                        <p className="text-amber-900 text-sm md:text-base leading-relaxed">
+                          {currentQuestion.explanation}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="mt-4 text-center text-blue-200/60 text-xs">
+              Tip: Use the Overview (📋) to see topic distribution and jump to specific questions
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<AgentforceFlashcards />);
+  </script>
+</body>
+</html>
